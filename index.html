@@ -155,6 +155,110 @@ dialog::backdrop{background:rgba(35,52,79,.38)}
 .entry:before{background:#7199df}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
+
+/* Sleep chart readability update */
+.night{
+  background:linear-gradient(155deg,#f7fbff 0%,#eaf2ff 58%,#edf0ff 100%);
+  color:#203653;
+  border:1px solid #cbdcf2;
+  box-shadow:0 10px 28px rgba(58,91,145,.12);
+}
+.night h2{color:#29466d}
+.night .sub{color:#637b9c}
+.night select{background:#fff;color:#29466d;border:1px solid #c8d8ee}
+.night select:focus{outline:2px solid #7ca8ed;outline-offset:2px}
+.night svg{overflow:visible}
+</style></head><body><main>
+<header><div class="brand"><img src="icon.svg" alt="">Command Centre</div><button class="go" id="gear" aria-label="Settings">⚙</button></header>
+<nav><button class="active" data-tab="overview">Overview</button><button data-tab="habits">Habits</button><button data-tab="goals">Goals</button><button data-tab="sleep">Sleep</button><button data-tab="insight">Insight</button></nav>
+
+<section class="active" id="overview">
+<div class="card hero head"><div><div class="sub">Habits done today</div><div class="big" id="count">0 / 0</div><div class="sub">Make today count.</div></div><div class="ring" id="ring"><span id="pct">0%</span></div></div>
+<div class="card"><h2>Next deadline</h2><div id="next"></div></div>
+<div class="card"><h2>Goals finished before the deadline</h2><div class="donut" id="donut"></div><div id="overall"></div></div>
+<div class="card heatcard"></div>
+</section>
+
+<section id="habits">
+<div class="card"><h2>Today’s checklist</h2><div id="habitList"></div><div class="row"><input id="habitName" placeholder="New habit"><button class="go" id="addHabit">Add habit</button></div></div>
+<div class="card heatcard"></div>
+</section>
+
+<section id="goals">
+<div class="card"><h2>Create a goal</h2><input id="gName" placeholder="Goal, e.g. Read book"><div class="row"><input id="gTarget" type="number" min="1" inputmode="numeric" placeholder="Quantity, e.g. 50"><input id="gUnit" placeholder="Unit, e.g. pages"></div><div class="row"><input id="gDate" type="date" aria-label="Deadline"><button class="go" id="addGoal">Lock goal</button></div><p class="sub">Goals and deadlines can’t be edited or removed after saving.</p></div>
+<div id="goalList" style="display:grid;gap:12px"></div>
+</section>
+
+<section id="sleep">
+<div class="stats"><div class="card"><span class="sub">Avg sleep</span><b id="avgSleep"></b></div><div class="card"><span class="sub">Avg bedtime</span><b id="avgBed"></b></div><div class="card"><span class="sub">Avg wake-up</span><b id="avgWake"></b></div></div>
+<div class="card night"><div class="head"><h2>Your nights</h2><select id="range"><option value="7">7 nights</option><option value="30" selected>30 nights</option><option value="year">12 months</option></select></div><svg id="chart" viewBox="0 0 360 270" role="img" aria-label="Sleep from bedtime to wake-up"></svg><div class="sub info">Tap a bar for details.</div></div>
+<div class="card"><h2>Log a night</h2><label class="sub">Went to sleep<input id="sStart" type="datetime-local"></label><label class="sub">Woke up<input id="sEnd" type="datetime-local"></label><div class="row"><button class="go" id="addSleep">Save sleep</button></div></div>
+<div class="card"><h2>History</h2><div id="sleepList"></div></div>
+</section>
+
+<section id="insight">
+<form class="card" id="noteForm"><h2>One sentence about your day</h2><input id="note" class="line" maxlength="200" placeholder="Today I…" autocomplete="off"><div class="row head"><span class="sub">Saved entries stay for good.</span><button class="go">Add</button></div></form>
+<div id="journalList" style="display:grid;gap:12px"></div>
+</section>
+</main>
+<dialog id="settings"><h2>Settings</h2><button class="btn" id="export">Export backup</button><label class="btn">Restore backup (empty app only)<input id="import" type="file" accept="application/json" hidden></label><button class="btn" id="ics">Create daily reminder</button><form method="dialog"><button class="btn">Close</button></form></dialog>
+<div id="toast" role="status"></div>
+<script>
+const KEY='pcc-v1',$=id=>document.getElementById(id),all=s=>document.querySelectorAll(s);
+const pad=n=>String(n).padStart(2,'0'),dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),today=()=>dkey(new Date()),endOf=s=>new Date(s+'T23:59:59').getTime();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const blank=()=>({habits:[],checks:{},totals:{},goals:[],sleeps:[],notes:[],reminder:'22:00',v2:1});
+function migrate(raw){let d={...blank(),...raw};if(!raw.v2){let used=new Set(Object.values(d.checks).flat()),starter=['Japanese study','Workout / movement','Read','Plan tomorrow','Sleep on time'];d.habits=d.habits.filter(h=>!starter.includes(h)||used.has(h));d.v2=1}
+d.goals=d.goals.map(g=>g.target?g:{id:g.id,name:g.name,date:g.date,target:100,unit:'%',done:g.progress||0,created:g.id,finished:g.progress>=100?Math.min(Date.now(),endOf(g.date)):null});return d}
+let data=blank();try{let s=localStorage.getItem(KEY);if(s)data=migrate(JSON.parse(s))}catch{}
+function toast(s){let t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(t.timer);t.timer=setTimeout(()=>t.classList.remove('show'),2400)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch{toast('Could not save on this device')}render()}
+const doneToday=()=>data.checks[today()]||[];
+const sorted=()=>[...data.goals].sort((a,b)=>a.date.localeCompare(b.date));
+const onTime=g=>g.finished&&g.finished<=endOf(g.date);
+
+function heat(){let y=new Date().getFullYear(),first=new Date(y,0,1),off=first.getDay(),cells='<i style="visibility:hidden"></i>'.repeat(off),months='',i=off;
+for(let d=first;d.getFullYear()===y;d.setDate(d.getDate()+1),i++){let k=dkey(d),n=(data.checks[k]||[]).length,t=data.totals[k]||data.habits.length,l=n?Math.ceil(Math.min(1,n/t)*4):0,label=d.toLocaleDateString('en',{month:'short',day:'numeric'});
+if(d.getDate()===1)months+=`<span style="left:${Math.floor(i/7)*16}px">${d.toLocaleDateString('en',{month:'short'})}</span>`;
+cells+=`<i class="l${l}${k===today()?' now':''}" data-info="${label}: ${n} habit${n===1?'':'s'} done"></i>`}
+return `<h2>Consistency in ${y}</h2><div class="heat"><div class="months">${months}</div><div class="cells">${cells}</div></div><div class="key sub">Less<i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>More</div><div class="sub info">Tap a square to see that day.</div>`}
+function centreHeat(){all('.heat').forEach(h=>{let t=h.querySelector('.now');if(t&&h.clientWidth)h.scrollLeft=t.offsetLeft-h.clientWidth/2})}
+
+function goalViews(){let now=Date.now(),g=data.goals,n=g.length;
+let parts=[['On time',g.filter(onTime).length,'#7968db'],['Late',g.filter(x=>x.finished&&!onTime(x)).length,'#d88bb8'],['Missed so far',g.filter(x=>!x.finished&&endOf(x.date)<now).length,'#d96878'],['Still open',g.filter(x=>!x.finished&&endOf(x.date)>=now).length,'#dedbea']];
+let acc=0,arcs=parts.slice(0,3).map(([,c,col])=>{let len=n?c/n*100:0,s=`<circle cx="60" cy="60" r="48" fill="none" stroke="${col}" stroke-width="15" pathLength="100" stroke-dasharray="${len} ${100-len}" stroke-dashoffset="${-acc}" transform="rotate(-90 60 60)"/>`;acc+=len;return s}).join('');
+$('donut').innerHTML=`<svg viewBox="0 0 120 120" role="img" aria-label="${parts[0][1]} of ${n} goals finished on time"><circle cx="60" cy="60" r="48" fill="none" stroke="#eeecf4" stroke-width="15"/>${arcs}<text x="60" y="61" text-anchor="middle" font-size="22" font-weight="700" fill="#25243a">${parts[0][1]} / ${n}</text><text x="60" y="76" text-anchor="middle" font-size="9" fill="#807e96">on time</text></svg><div class="legend">${parts.map(([l,c,col])=>`<div><span><i style="background:${col}"></i>${l}</span><b>${c}</b></div>`).join('')}</div>`;
+let avg=n?Math.round(g.reduce((s,x)=>s+x.done/x.target,0)/n*100):0,bar=`<div class="head" style="margin-top:12px"><b>Overall progress</b><b>${avg}%</b></div><div class="bar"><i style="width:${avg}%"></i></div>`;$('overall').innerHTML=bar;
+let up=sorted().filter(x=>!x.finished&&endOf(x.date)>=now),days={};up.forEach(x=>(days[x.date]??=[]).push(x));
+let [k,...rest]=Object.keys(days),nice=(d,o)=>new Date(d+'T12:00').toLocaleDateString('en',o),mini=x=>`<div class="bar"><i style="width:${Math.round(x.done/x.target*100)}%"></i></div>`;
+let unit=l=>`<div><b></b><span>${l}</span></div>`;
+$('next').innerHTML=k?`<div class="timer"><div class="head"><b>${nice(k,{weekday:'long',month:'long',day:'numeric'})}</b>${days[k].length>1?`<span class="badge">${days[k].length} goals due</span>`:''}</div><div class="cd" data-end="${endOf(k)}" data-from="${Math.min(...days[k].map(x=>x.created))}"><div class="clock">${unit('days')}<em>:</em>${unit('hours')}<em>:</em>${unit('minutes')}</div><div class="track"><i></i></div></div></div><ol class="due ${days[k].length>1?'many':''}">${days[k].map(x=>`<li><div><div class="title">${esc(x.name)}</div><div class="sub">${x.done} of ${x.target} ${esc(x.unit)}</div>${mini(x)}</div></li>`).join('')}</ol>${rest.slice(0,3).map(d=>`<div class="later"><div class="chip"><b>${nice(d,{day:'numeric'})}</b>${nice(d,{month:'short'})}</div><ul class="${days[d].length>1?'many':''}">${days[ialog::backdrop{background:rgba(35,52,79,.38)}
+#toast{background:#29456f}
+.title,.later ul,.date b,.entry p,.line{
+  font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;
+}
+.title{font-weight:700;letter-spacing:-.02em}
+.line{font-size:16px}
+.timer{
+  background:linear-gradient(135deg,#243b60,#3c5683);
+  border:1px solid #526c98;
+  font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;
+}
+.badge{background:#d9e7ff;color:#31568e}
+.clock em{color:#9fc0ff}
+.track{background:#526582}
+.track i{background:#8bb1f4}
+.due li{background:#edf4fd;border:1px solid #dce8f7}
+.due.many li:before{background:#5b85d2}
+.later{border-color:#dce6f3}
+.chip{background:#e7f0fc;color:#365f9e}
+.goal{border-left-color:var(--c)}
+.day{background:linear-gradient(145deg,#fff,#f7faff)}
+.date b{color:#4c79c7}
+.entry{border-color:#d6e3f4}
+.entry:before{background:#7199df}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
 </style></head><body><main>
 <header><div class="brand"><img src="icon.svg" alt="">Command Centre</div><button class="go" id="gear" aria-label="Settings">⚙</button></header>
 <nav><button class="active" data-tab="overview">Overview</button><button data-tab="habits">Habits</button><button data-tab="goals">Goals</button><button data-tab="sleep">Sleep</button><button data-tab="insight">Insight</button></nav>
