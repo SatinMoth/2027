@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f1f9"><title>Personal Command Centre</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<style>
+:root{--ink:#25243a;--muted:#807e96;--line:#e9e6f1;--purple:#7968db}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#e7e6fa,transparent 32%),#f3f1f9;font:14px/1.45 Inter,system-ui,sans-serif;color:var(--ink);min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}main{max-width:760px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 12px 40px}
+header,.head{display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:16px}.brand img{width:36px;border-radius:11px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:16px 0}nav button{border:0;background:none;color:var(--muted);padding:10px 4px;border-radius:11px}nav .active{background:#fff;color:var(--ink);font-weight:650;box-shadow:0 4px 14px #44366b14}
+section{display:none}section.active{display:grid;gap:12px}
+.card{background:#fff;border-radius:19px;padding:16px;box-shadow:0 12px 35px #44366b12;min-width:0}h2{font-size:15px;margin:0 0 12px}.sub{font-size:12px;color:var(--muted)}
+.hero{background:linear-gradient(135deg,#29283d,#484263);color:#fff}.hero .sub{color:#c3c0d4}.big{font-size:32px;font-weight:720}.ring{width:84px;height:84px;border-radius:50%;background:conic-gradient(#9c8cff var(--p),#ffffff22 0);display:grid;place-items:center}.ring span{width:64px;height:64px;border-radius:50%;background:#3b3957;display:grid;place-items:center;font-weight:700}
+.bar{height:9px;background:#eeecf4;border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#8271e3,#65a4e5);border-radius:9px;transition:width .6s}
+input,select,.btn{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;color:var(--ink);min-width:0;width:100%}.row{display:flex;gap:8px;margin-top:8px}.go{border:0;background:var(--purple);color:#fff;border-radius:10px;padding:10px 14px;font-weight:600;white-space:nowrap}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.check{width:28px;height:28px;border-radius:9px;border:1.5px solid #d8d4e5;background:#fff;color:#fff}.check.done{background:var(--purple);border-color:var(--purple)}
+.heat{overflow-x:auto;padding-bottom:6px;position:relative}.months{position:relative;height:18px;width:850px;font-size:10px;color:var(--muted)}.months span{position:absolute}.cells{display:grid;grid-template-rows:repeat(7,13px);grid-auto-columns:13px;grid-auto-flow:column;gap:3px;width:max-content}
+.cells i,.key i{border-radius:3px;background:#ebe9f3}.cells .l1,.key .l1{background:#d5cef6}.cells .l2,.key .l2{background:#ad9fee}.cells .l3,.key .l3{background:#8571e4}.cells .l4,.key .l4{background:#5643bd}.cells .now{outline:2px solid var(--ink)}.key{display:flex;gap:3px;align-items:center;justify-content:flex-end}.key i{width:10px;height:10px}
+.donut{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center}.donut svg{width:170px}.legend{display:grid;gap:7px;min-width:130px}.legend div{display:flex;justify-content:space-between;gap:16px}.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px}
+.night{background:linear-gradient(165deg,#191735,#322b5c 65%,#5a4470);color:#fff}.night .sub{color:#bdb8da}.night select{width:auto;background:#ffffff14;color:#fff;border-color:#ffffff22}.night option{color:#000}.night svg{width:100%;display:block}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats .card{padding:12px}.stats b{display:block;font-size:18px}
+dialog{border:0;border-radius:20px;padding:20px;width:min(340px,92vw);color:var(--ink)}dialog::backdrop{background:#1a193566}dialog .btn{display:block;text-align:center;margin-top:8px}
+#toast{position:fixed;bottom:20px;left:50%;translate:-50%;background:#29283d;color:#fff;padding:11px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;width:max-content;max-width:90vw}#toast.show{opacity:1}
+h2{font-size:12px;color:var(--muted);font-weight:600}.night h2{color:#fff}
+.title{font:700 19px/1.3 Georgia,'Noto Serif',serif;overflow-wrap:anywhere}
+.timer{background:#000;color:#fff;border-radius:26px;padding:18px 16px;font-family:-apple-system,"SF Pro Display",Roboto,system-ui,sans-serif}.badge{background:#ffb58f;color:#33204a;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap}
+.cd{transition:opacity 1s;margin-top:14px}.clock{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;text-align:center;align-items:start}.clock b{display:block;font-size:clamp(44px,15vw,64px);font-weight:200;line-height:1;font-variant-numeric:tabular-nums}.clock em{font-style:normal;font-size:40px;font-weight:200;line-height:1.3;color:#ff9f0a}.clock span{font-size:12px;color:#8e8e93}.track{height:5px;background:#2c2c2e;border-radius:5px;margin-top:16px;overflow:hidden}.track i{display:block;height:100%;background:#ff9f0a;border-radius:5px}
+.due{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px;counter-reset:g}.due li{counter-increment:g;display:flex;gap:10px;background:#f6f4fd;border-radius:13px;padding:12px}.due li>div{flex:1;min-width:0}.due.many li:before{content:counter(g);flex:none;width:24px;height:24px;border-radius:50%;background:var(--purple);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.later{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.chip{width:46px;text-align:center;background:#f1effb;border-radius:11px;padding:5px;font-size:10px;color:#5643bd}.chip b{display:block;font-size:18px}.later ul{flex:1;min-width:0;margin:0;padding:0;list-style:none;font:15px/1.6 Georgia,'Noto Serif',serif;overflow-wrap:anywhere}.later ul.many{list-style:disc;padding-left:16px}
+.group{display:flex;align-items:center;gap:8px;font-size:14px;margin:8px 2px 0}.group:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}.group span{margin-left:auto;background:#fff;border-radius:20px;padding:2px 10px;font-size:12px}.goal{border-left:4px solid var(--c)}
+.line{border:0;border-bottom:2px solid #e4defa;border-radius:0;padding:10px 0;font:18px Georgia,'Noto Serif',serif}
+.day{display:grid;grid-template-columns:58px 1fr;gap:10px;background:#fff;border-radius:19px;padding:18px 16px 6px;box-shadow:0 12px 35px #44366b12}.date{text-align:center}.date b{display:block;font:32px/1.1 Georgia,'Noto Serif',serif;color:#5643bd}.date span{display:block;font-size:11px;color:var(--muted)}
+.entry{position:relative;border-left:1.5px solid #e4defa;padding:0 0 14px 16px}.entry:before{content:"";position:absolute;left:-5px;top:9px;width:8px;height:8px;border-radius:50%;background:#9c8cff}.entry p{margin:0;font:16px/1.6 Georgia,'Noto Serif',serif;overflow-wrap:anywhere}.entry time{font-size:10px;opacity:.4}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<header><div class="brand"><img src="icon.svg" alt="">Command Centre</div><button class="go" id="gear" aria-label="Settings">⚙</button></header>
+<nav><button class="active" data-tab="overview">Overview</button><button data-tab="habits">Habits</button><button data-tab="goals">Goals</button><button data-tab="sleep">Sleep</button><button data-tab="insight">Insight</button></nav>
+
+<section class="active" id="overview">
+<div class="card hero head"><div><div class="sub">Habits done today</div><div class="big" id="count">0 / 0</div><div class="sub">Make today count.</div></div><div class="ring" id="ring"><span id="pct">0%</span></div></div>
+<div class="card"><h2>Next deadline</h2><div id="next"></div></div>
+<div class="card"><h2>Goals finished before the deadline</h2><div class="donut" id="donut"></div><div id="overall"></div></div>
+<div class="card heatcard"></div>
+</section>
+
+<section id="habits">
+<div class="card"><h2>Today’s checklist</h2><div id="habitList"></div><div class="row"><input id="habitName" placeholder="New habit"><button class="go" id="addHabit">Add habit</button></div></div>
+<div class="card heatcard"></div>
+</section>
+
+<section id="goals">
+<div class="card"><h2>Create a goal</h2><input id="gName" placeholder="Goal, e.g. Read book"><div class="row"><input id="gTarget" type="number" min="1" inputmode="numeric" placeholder="Quantity, e.g. 50"><input id="gUnit" placeholder="Unit, e.g. pages"></div><div class="row"><input id="gDate" type="date" aria-label="Deadline"><button class="go" id="addGoal">Lock goal</button></div><p class="sub">Goals and deadlines can’t be edited or removed after saving.</p></div>
+<div id="goalList" style="display:grid;gap:12px"></div>
+</section>
+
+<section id="sleep">
+<div class="stats"><div class="card"><span class="sub">Avg sleep</span><b id="avgSleep"></b></div><div class="card"><span class="sub">Avg bedtime</span><b id="avgBed"></b></div><div class="card"><span class="sub">Avg wake-up</span><b id="avgWake"></b></div></div>
+<div class="card night"><div class="head"><h2>Your nights</h2><select id="range"><option value="7">7 nights</option><option value="30" selected>30 nights</option><option value="year">12 months</option></select></div><svg id="chart" viewBox="0 0 360 270" role="img" aria-label="Sleep from bedtime to wake-up"></svg><div class="sub info">Tap a bar for details.</div></div>
+<div class="card"><h2>Log a night</h2><label class="sub">Went to sleep<input id="sStart" type="datetime-local"></label><label class="sub">Woke up<input id="sEnd" type="datetime-local"></label><div class="row"><button class="go" id="addSleep">Save sleep</button></div></div>
+<div class="card"><h2>History</h2><div id="sleepList"></div></div>
+</section>
+
+<section id="insight">
+<form class="card" id="noteForm"><h2>One sentence about your day</h2><input id="note" class="line" maxlength="200" placeholder="Today I…" autocomplete="off"><div class="row head"><span class="sub">Saved entries stay for good.</span><button class="go">Add</button></div></form>
+<div id="journalList" style="display:grid;gap:12px"></div>
+</section>
+</main>
+<dialog id="settings"><h2>Settings</h2><button class="btn" id="export">Export backup</button><label class="btn">Restore backup (empty app only)<input id="import" type="file" accept="application/json" hidden></label><button class="btn" id="ics">Create daily reminder</button><form method="dialog"><button class="btn">Close</button></form></dialog>
+<div id="toast" role="status"></div>
+<script>
+const KEY='pcc-v1',$=id=>document.getElementById(id),all=s=>document.querySelectorAll(s);
+const pad=n=>String(n).padStart(2,'0'),dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),today=()=>dkey(new Date()),endOf=s=>new Date(s+'T23:59:59').getTime();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const blank=()=>({habits:[],checks:{},totals:{},goals:[],sleeps:[],notes:[],reminder:'22:00',v2:1});
+function migrate(raw){let d={...blank(),...raw};if(!raw.v2){let used=new Set(Object.values(d.checks).flat()),starter=['Japanese study','Workout / movement','Read','Plan tomorrow','Sleep on time'];d.habits=d.habits.filter(h=>!starter.includes(h)||used.has(h));d.v2=1}
+d.goals=d.goals.map(g=>g.target?g:{id:g.id,name:g.name,date:g.date,target:100,unit:'%',done:g.progress||0,created:g.id,finished:g.progress>=100?Math.min(Date.now(),endOf(g.date)):null});return d}
+let data=blank();try{let s=localStorage.getItem(KEY);if(s)data=migrate(JSON.parse(s))}catch{}
+function toast(s){let t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(t.timer);t.timer=setTimeout(()=>t.classList.remove('show'),2400)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch{toast('Could not save on this device')}render()}
+const doneToday=()=>data.checks[today()]||[];
+const sorted=()=>[...data.goals].sort((a,b)=>a.date.localeCompare(b.date));
+const onTime=g=>g.finished&&g.finished<=endOf(g.date);
+
+function heat(){let y=new Date().getFullYear(),first=new Date(y,0,1),off=first.getDay(),cells='<i style="visibility:hidden"></i>'.repeat(off),months='',i=off;
+for(let d=first;d.getFullYear()===y;d.setDate(d.getDate()+1),i++){let k=dkey(d),n=(data.checks[k]||[]).length,t=data.totals[k]||data.habits.length,l=n?Math.ceil(Math.min(1,n/t)*4):0,label=d.toLocaleDateString('en',{month:'short',day:'numeric'});
+if(d.getDate()===1)months+=`<span style="left:${Math.floor(i/7)*16}px">${d.toLocaleDateString('en',{month:'short'})}</span>`;
+cells+=`<i class="l${l}${k===today()?' now':''}" data-info="${label}: ${n} habit${n===1?'':'s'} done"></i>`}
+return `<h2>Consistency in ${y}</h2><div class="heat"><div class="months">${months}</div><div class="cells">${cells}</div></div><div class="key sub">Less<i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>More</div><div class="sub info">Tap a square to see that day.</div>`}
+function centreHeat(){all('.heat').forEach(h=>{let t=h.querySelector('.now');if(t&&h.clientWidth)h.scrollLeft=t.offsetLeft-h.clientWidth/2})}
+
+function goalViews(){let now=Date.now(),g=data.goals,n=g.length;
+let parts=[['On time',g.filter(onTime).length,'#7968db'],['Late',g.filter(x=>x.finished&&!onTime(x)).length,'#d88bb8'],['Missed so far',g.filter(x=>!x.finished&&endOf(x.date)<now).length,'#d96878'],['Still open',g.filter(x=>!x.finished&&endOf(x.date)>=now).length,'#dedbea']];
+let acc=0,arcs=parts.slice(0,3).map(([,c,col])=>{let len=n?c/n*100:0,s=`<circle cx="60" cy="60" r="48" fill="none" stroke="${col}" stroke-width="15" pathLength="100" stroke-dasharray="${len} ${100-len}" stroke-dashoffset="${-acc}" transform="rotate(-90 60 60)"/>`;acc+=len;return s}).join('');
+$('donut').innerHTML=`<svg viewBox="0 0 120 120" role="img" aria-label="${parts[0][1]} of ${n} goals finished on time"><circle cx="60" cy="60" r="48" fill="none" stroke="#eeecf4" stroke-width="15"/>${arcs}<text x="60" y="61" text-anchor="middle" font-size="22" font-weight="700" fill="#25243a">${parts[0][1]} / ${n}</text><text x="60" y="76" text-anchor="middle" font-size="9" fill="#807e96">on time</text></svg><div class="legend">${parts.map(([l,c,col])=>`<div><span><i style="background:${col}"></i>${l}</span><b>${c}</b></div>`).join('')}</div>`;
+let avg=n?Math.round(g.reduce((s,x)=>s+x.done/x.target,0)/n*100):0,bar=`<div class="head" style="margin-top:12px"><b>Overall progress</b><b>${avg}%</b></div><div class="bar"><i style="width:${avg}%"></i></div>`;$('overall').innerHTML=bar;
+let up=sorted().filter(x=>!x.finished&&endOf(x.date)>=now),days={};up.forEach(x=>(days[x.date]??=[]).push(x));
+let [k,...rest]=Object.keys(days),nice=(d,o)=>new Date(d+'T12:00').toLocaleDateString('en',o),mini=x=>`<div class="bar"><i style="width:${Math.round(x.done/x.target*100)}%"></i></div>`;
+let unit=l=>`<div><b></b><span>${l}</span></div>`;
+$('next').innerHTML=k?`<div class="timer"><div class="head"><b>${nice(k,{weekday:'long',month:'long',day:'numeric'})}</b>${days[k].length>1?`<span class="badge">${days[k].length} goals due</span>`:''}</div><div class="cd" data-end="${endOf(k)}" data-from="${Math.min(...days[k].map(x=>x.created))}"><div class="clock">${unit('days')}<em>:</em>${unit('hours')}<em>:</em>${unit('minutes')}</div><div class="track"><i></i></div></div></div><ol class="due ${days[k].length>1?'many':''}">${days[k].map(x=>`<li><div><div class="title">${esc(x.name)}</div><div class="sub">${x.done} of ${x.target} ${esc(x.unit)}</div>${mini(x)}</div></li>`).join('')}</ol>${rest.slice(0,3).map(d=>`<div class="later"><div class="chip"><b>${nice(d,{day:'numeric'})}</b>${nice(d,{month:'short'})}</div><ul class="${days[d].length>1?'many':''}">${days[d].map(x=>`<li>${esc(x.name)}</li>`).join('')}</ul>${days[d].length>1?`<span class="badge">${days[d].length} goals</span>`:''}</div>`).join('')}`:'<div class="sub">No open goal. Create one in the Goals tab.</div>';
+let card=(x,c)=>`<div class="card goal" style="--c:${c}"><div class="title">${esc(x.name)}</div><div class="sub">Due ${x.date}${x.finished?(onTime(x)?', finished on time':', finished late'):''}</div>${mini(x)}<div>${x.done} / ${x.target} ${esc(x.unit)} (${Math.round(x.done/x.target*100)}%)</div>${x.finished?'':`<div class="row"><input type="number" min="1" inputmode="numeric" placeholder="How many ${esc(x.unit)}?"><button class="go" data-add="${x.id}">Add</button></div>`}</div>`;
+let groups=[['In progress',x=>!x.finished&&endOf(x.date)>=now,'#7968db'],['Achieved',x=>x.finished,'#38a982'],['Past deadline',x=>!x.finished&&endOf(x.date)<now,'#d96878']];
+$('goalList').innerHTML=groups.map(([label,test,c])=>{let a=sorted().filter(test);return `<h3 class="group" style="--c:${c}">${label}<span>${a.length}</span></h3>${a.map(x=>card(x,c)).join('')||'<div class="sub">Nothing here yet.</div>'}`}).join('');tick()}
+function tick(){all('.cd').forEach(el=>{let ms=Math.max(0,el.dataset.end-Date.now()),f=Math.min(1,ms/(el.dataset.end-el.dataset.from)),v=[ms/864e5,ms%864e5/36e5,ms%36e5/6e4];el.querySelectorAll('.clock b').forEach((b,i)=>b.textContent=pad(Math.floor(v[i])));el.querySelector('.track i').style.width=f*100+'%';el.style.opacity=Math.max(.3,f)})}
+
+const noon=d=>(d.getHours()*60+d.getMinutes()+720)%1440,clock=v=>{let m=(Math.round(v)+720)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)},dur=m=>{m=Math.round(m);return Math.floor(m/60)+'h '+pad(m%60)+'m'},mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function sleep(){let range=$('range').value,from=new Date();from.setHours(0,0,0,0);if(range==='year')from.setMonth(from.getMonth()-11,1);else from.setDate(from.getDate()-range+1);
+let rows=data.sleeps.map(x=>({s:new Date(x.start),e:new Date(x.end)})).filter(x=>x.e>=from).sort((a,b)=>a.s-b.s).map(x=>({b:noon(x.s),d:(x.e-x.s)/6e4,e:x.e}));
+$('avgSleep').textContent=rows.length?dur(mean(rows.map(r=>r.d))):'—';$('avgBed').textContent=rows.length?clock(mean(rows.map(r=>r.b))):'—';$('avgWake').textContent=rows.length?clock(mean(rows.map(r=>r.b+r.d))):'—';
+let pts=rows.map(r=>({...r,l:(r.e.getMonth()+1)+'/'+r.e.getDate()}));
+if(range==='year'){let m={};rows.forEach(r=>(m[r.e.getFullYear()*12+r.e.getMonth()]??=[]).push(r));pts=Object.values(m).map(a=>({b:mean(a.map(r=>r.b)),d:mean(a.map(r=>r.d)),l:a[0].e.toLocaleDateString('en',{month:'short'})}))}
+let stars='';for(let i=0;i<28;i++)stars+=`<circle cx="${(i*137)%355}" cy="${(i*71)%230}" r="${i%3?.6:1.1}" fill="#fff" opacity=".3"/>`;
+let svg=stars;if(!pts.length)svg+='<text x="180" y="130" text-anchor="middle" fill="#bdb8da" font-size="12">Log your first night to light up this sky</text>';else{
+let lo=Math.floor((Math.min(...pts.map(p=>p.b))-30)/60)*60,hi=Math.ceil((Math.max(...pts.map(p=>p.b+p.d))+30)/60)*60,y=v=>12+(v-lo)/(hi-lo)*228,step=hi-lo>720?180:120,slot=315/pts.length,w=Math.min(18,slot*.62);
+svg+=`<defs><linearGradient id="dawn" gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="0" y2="240"><stop stop-color="#8f7cff"/><stop offset=".55" stop-color="#d59be8"/><stop offset="1" stop-color="#ffc58f"/></linearGradient></defs>`;
+for(let v=lo;v<=hi;v+=step)svg+=`<line x1="40" x2="355" y1="${y(v)}" y2="${y(v)}" stroke="#ffffff18"/><text x="34" y="${y(v)+3}" text-anchor="end" fill="#bdb8da" font-size="9">${clock(v)}</text>`;
+pts.forEach((p,i)=>{let x=40+slot*i+(slot-w)/2,info=`${p.l}: ${clock(p.b)} to ${clock(p.b+p.d)}, ${dur(p.d)}`;svg+=`<rect x="${x-2}" y="${y(p.b)-2}" width="${w+4}" height="${y(p.b+p.d)-y(p.b)+4}" rx="${w/2+2}" fill="url(#dawn)" opacity=".22"/><rect x="${x}" y="${y(p.b)}" width="${w}" height="${y(p.b+p.d)-y(p.b)}" rx="${w/2}" fill="url(#dawn)" data-info="${info}"/>`;
+if(i%Math.ceil(pts.length/7)===0)svg+=`<text x="${x+w/2}" y="260" text-anchor="middle" fill="#bdb8da" font-size="9">${p.l}</text>`});
+[mean(pts.map(p=>p.b)),mean(pts.map(p=>p.b+p.d))].forEach(v=>svg+=`<line x1="40" x2="355" y1="${y(v)}" y2="${y(v)}" stroke="#fff" stroke-opacity=".55" stroke-dasharray="3 5"/>`)}
+$('chart').innerHTML=svg;
+$('sleepList').innerHTML=[...data.sleeps].sort((a,b)=>b.start.localeCompare(a.start)).map(x=>{let s=new Date(x.start),e=new Date(x.end);return `<div class="item head"><div><b>${s.toLocaleDateString('en',{month:'short',day:'numeric'})}</b><div class="sub">${clock(noon(s))} to ${clock(noon(e))}</div></div><b>${dur((e-s)/6e4)}</b></div>`}).join('')||'<div class="sub">No nights logged yet.</div>'}
+
+function journal(){let days={};[...data.notes].sort((a,b)=>b.t-a.t).forEach(n=>(days[dkey(new Date(n.t))]??=[]).push(n));
+$('journalList').innerHTML=Object.entries(days).map(([k,a])=>{let d=new Date(k+'T12:00'),f=o=>d.toLocaleDateString('en',o);return `<article class="day"><div class="date"><b>${d.getDate()}</b><span>${f({month:'short'})} ${d.getFullYear()}</span><span>${f({weekday:'short'})}</span></div><div>${a.map(n=>{let t=new Date(n.t);return `<div class="entry"><p>${esc(n.text)}</p><time>${pad(t.getHours())}:${pad(t.getMinutes())}</time></div>`}).join('')}</div></article>`}).join('')||'<div class="sub">Your first sentence starts the journal.</div>'}
+function render(){let n=doneToday().length,t=data.habits.length,p=t?Math.round(n/t*100):0;$('count').textContent=n+' / '+t;$('pct').textContent=p+'%';$('ring').style.setProperty('--p',p+'%');
+$('habitList').innerHTML=data.habits.map((h,i)=>{let on=doneToday().includes(h);return `<div class="item"><button class="check ${on?'done':''}" data-check="${i}" aria-pressed="${on}" aria-label="${esc(h)}">${on?'✓':''}</button>${esc(h)}</div>`}).join('')||'<div class="sub">Add your first habit below.</div>';
+all('.heatcard').forEach(c=>c.innerHTML=heat());$('gDate').min=today();goalViews();sleep();journal();centreHeat()}
+
+all('nav button').forEach(b=>b.onclick=()=>{all('nav button,section').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');centreHeat()});
+document.addEventListener('click',e=>{let el=e.target.closest('[data-info]');if(el)el.closest('.card').querySelector('.info').textContent=el.dataset.info});
+$('addHabit').onclick=()=>{let v=$('habitName').value.trim();if(!v||data.habits.includes(v))return toast('Enter a new habit name');if(!confirm(`Add "${v}"? Habits can’t be removed later.`))return;data.habits.push(v);data.totals[today()]=data.habits.length;$('habitName').value='';save()};
+$('habitList').onclick=e=>{let c=e.target.closest('[data-check]');if(!c)return;let h=data.habits[c.dataset.check],a=doneToday(),i=a.indexOf(h);i<0?a.push(h):a.splice(i,1);data.checks[today()]=a;data.totals[today()]=data.habits.length;save()};
+$('addGoal').onclick=()=>{let name=$('gName').value.trim(),target=Math.floor($('gTarget').value),unit=$('gUnit').value.trim()||'units',date=$('gDate').value;if(!name||!(target>0)||!date||date<today())return toast('Add a name, a quantity and a deadline from today on');if(!confirm(`Lock "${name}": ${target} ${unit} by ${date}? You can’t change this later.`))return;data.goals.push({id:Date.now(),name,target,unit,date,done:0,created:Date.now(),finished:null});['gName','gTarget','gUnit','gDate'].forEach(i=>$(i).value='');save()};
+$('goalList').oninput=e=>{let b=e.target.parentNode.querySelector('button');b.textContent='Add';delete b.dataset.armed};
+$('goalList').onclick=e=>{let b=e.target.closest('[data-add]');if(!b)return;let g=data.goals.find(x=>x.id==b.dataset.add),n=Math.min(Math.floor(b.previousElementSibling.value),g.target-g.done);if(!(n>0))return toast('Enter how many you did');if(b.dataset.armed!=n){b.dataset.armed=n;b.textContent='Confirm +'+n;return}g.done+=n;if(g.done>=g.target)g.finished=Date.now();save();toast('Progress added')};
+$('range').onchange=sleep;
+$('noteForm').onsubmit=e=>{e.preventDefault();let text=$('note').value.trim();if(!text)return toast('Write a sentence first');data.notes.push({id:Date.now(),t:Date.now(),text});$('note').value='';save();toast('Added to your journal')};
+$('addSleep').onclick=()=>{let a=new Date($('sStart').value),b=new Date($('sEnd').value),m=(b-a)/6e4;if(!(m>=60&&m<=960)||b>new Date())return toast('Enter a past night lasting 1–16 hours');if(data.sleeps.some(x=>a<new Date(x.end)&&b>new Date(x.start)))return toast('That overlaps a night you already saved');if(!confirm(`Save ${dur(m)} of sleep? It can’t be removed later.`))return;data.sleeps.push({id:Date.now(),start:a.toISOString(),end:b.toISOString()});$('sStart').value=$('sEnd').value='';save()};
+function download(text,type,name){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('gear').onclick=()=>$('settings').showModal();
+$('export').onclick=()=>download(JSON.stringify(data),'application/json','command-centre-backup.json');
+$('import').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;$('settings').close();if(data.habits.length||data.goals.length||data.sleeps.length||data.notes.length)return toast('Restore only works on an empty app');try{let x=JSON.parse(await f.text());if(!Array.isArray(x.habits)||!Array.isArray(x.goals))throw 0;data=migrate(x);save();toast('Backup restored')}catch{toast('That backup file is not valid')}};
+$('ics').onclick=()=>{let t=prompt('Daily reminder time (HH:MM)',data.reminder);if(!t)return;if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(t))return toast('Use HH:MM, for example 22:00');data.reminder=t;save();download(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Command Centre//EN','BEGIN:VEVENT','UID:pcc-daily@local','DTSTART:'+today().replaceAll('-','')+'T'+t.replace(':','')+'00','DURATION:PT10M','RRULE:FREQ=DAILY','SUMMARY:Command Centre daily check-in','BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Daily check-in','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n'),'text/calendar','daily-reminder.ics')};
+let day=today();setInterval(()=>{if(today()!==day){day=today();render()}else tick()},1000);
+render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
